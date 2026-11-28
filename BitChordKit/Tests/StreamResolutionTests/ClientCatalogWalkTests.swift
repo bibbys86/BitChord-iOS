@@ -136,7 +136,7 @@ final class ClientCatalogWalkTests: XCTestCase {
         let outcome = await youtube.extractor(cipher: true).extract(videoId: video, selection: .playback(maxKbps: .max), skip: [])
         guard case .exhausted(let permanent, _, _) = outcome else { return XCTFail("\(outcome)") }
         XCTAssertEqual(permanent, .ageRestricted)
-        XCTAssertEqual(Set(youtube.playerRequests.map(\.client)), ["VISIONOS", "ANDROID_VR", "WEB_REMIX", "TVHTML5_SIMPLY", "MWEB"])
+        XCTAssertEqual(Set(youtube.playerRequests.map(\.client)), ["VISIONOS", "ANDROID_VR", "WEB_REMIX", "TVHTML5_SIMPLY", "MWEB", "IOS_PRODUCER"])
     }
 
     func testRemovedVideoNeedsEveryClientToSaySo() async {
@@ -204,12 +204,14 @@ final class ClientCatalogWalkTests: XCTestCase {
     }
 
     /// Without the cipher tier the web identities are skipped, not asked uselessly.
+    /// IOS_PRODUCER needs no player script, so it is still asked.
     func testWebIdentitiesAreSkippedWithoutACipherSolver() async {
         let youtube = FakeYouTube()
         youtube.answer("VISIONOS", status: "UNPLAYABLE", reason: "x")
         youtube.answer("ANDROID_VR", status: "UNPLAYABLE", reason: "x")
+        youtube.answer("IOS_PRODUCER", status: "UNPLAYABLE", reason: "x")
         _ = await youtube.extractor(cipher: false).extract(videoId: video, selection: .playback(maxKbps: .max), skip: [])
-        XCTAssertEqual(Set(youtube.playerRequests.map(\.client)), ["VISIONOS", "ANDROID_VR"])
+        XCTAssertEqual(Set(youtube.playerRequests.map(\.client)), ["VISIONOS", "ANDROID_VR", "IOS_PRODUCER"])
     }
 
     /// Only web identities take the session; device clients are sent none.
