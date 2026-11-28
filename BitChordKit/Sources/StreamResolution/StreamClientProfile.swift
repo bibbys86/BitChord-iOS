@@ -185,6 +185,24 @@ public struct StreamClientProfile: Sendable, Hashable, Identifiable {
         requiresVisitorData: true
     )
 
+    /// YouTube Studio's iPhone app (yt-dlp's `ios_producer`). Direct `url` formats (139/140), no
+    /// `n`, no PoToken, no player script. Last in the walk: it exists for "made for kids" videos,
+    /// which visionOS and ANDROID_VR answer UNPLAYABLE and the embedded player answers SABR-only.
+    /// Measured 2026-11-28 on OWPQlTzZa_I / aKhws0joxDA (kids) and dQw4w9WgXcQ: OK with and without
+    /// a visitor id, and a range at the last 100 KB of itag 140 answers 206.
+    public static let iosProducer = StreamClientProfile(
+        id: "ios_producer",
+        clientName: "IOS_PRODUCER",
+        clientVersion: "0.147.945",
+        clientNameId: "92",
+        userAgent: StreamPlayerClient.iosProducer.userAgent,
+        endpointHost: "www.youtube.com",
+        deviceMake: "Apple",
+        deviceModel: "iPhone16,2",
+        osName: "iPhone",
+        osVersion: "18.3.2.22D82"
+    )
+
     /// The embedded web player — cipher tier, but no PoToken. Measured 2026-09-26: for YouTube
     /// Music songs (art tracks) every other identity here wants a GVS PoToken googlevideo enforces
     /// (android_vr, tv_simply, mweb and web_remix all answered 403), while the embedded
@@ -204,5 +222,5 @@ public struct StreamClientProfile: Sendable, Hashable, Identifiable {
     )
 
     /// The default walk: direct-URL clients first, then the cipher tier.
-    public static let defaultCatalog: [StreamClientProfile] = [.visionOS, .webEmbedded, .androidVR, .webRemix, .tvSimply, .mweb]
+    public static let defaultCatalog: [StreamClientProfile] = [.visionOS, .webEmbedded, .androidVR, .webRemix, .tvSimply, .mweb, .iosProducer]
 }
