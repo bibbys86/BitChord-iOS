@@ -186,8 +186,10 @@ public struct StreamClientProfile: Sendable, Hashable, Identifiable {
     )
 
     /// YouTube Studio's iPhone app (yt-dlp's `ios_producer`). Direct `url` formats (139/140), no
-    /// `n`, no PoToken, no player script. Last in the walk: it exists for "made for kids" videos,
-    /// which visionOS and ANDROID_VR answer UNPLAYABLE and the embedded player answers SABR-only.
+    /// `n`, no PoToken, no player script. Third in the walk, after the two clients that serve
+    /// ordinary tracks: it exists for "made for kids" videos, which visionOS and ANDROID_VR answer
+    /// UNPLAYABLE and the embedded player answers SABR-only. Asked last, those tracks took 3-5 s
+    /// to start; third, about 1.5 s (fresh process, no player-script cache, 2026-11-28).
     /// Measured 2026-11-28 on OWPQlTzZa_I / aKhws0joxDA (kids) and dQw4w9WgXcQ: OK with and without
     /// a visitor id, and a range at the last 100 KB of itag 140 answers 206.
     public static let iosProducer = StreamClientProfile(
@@ -222,5 +224,5 @@ public struct StreamClientProfile: Sendable, Hashable, Identifiable {
     )
 
     /// The default walk: direct-URL clients first, then the cipher tier.
-    public static let defaultCatalog: [StreamClientProfile] = [.visionOS, .webEmbedded, .androidVR, .webRemix, .tvSimply, .mweb, .iosProducer]
+    public static let defaultCatalog: [StreamClientProfile] = [.visionOS, .webEmbedded, .iosProducer, .androidVR, .webRemix, .tvSimply, .mweb]
 }
